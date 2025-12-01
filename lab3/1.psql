@@ -1,0 +1,13 @@
+
+
+-- Display the title and combined genres for all books and sort the titles alphabetically.
+-- Tips: Use the PSQL function string_agg
+SELECT 
+    books.title, 
+    STRING_AGG(
+        genre.genre,
+        ', '
+    ) AS genre
+FROM books
+    INNER JOIN genre ON genre.bookid = books.bookid
+GROUP BY books.title ORDER BY books.title;

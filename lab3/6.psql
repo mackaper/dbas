@@ -1,0 +1,36 @@
+
+WITH RECURSIVE series AS (
+  SELECT
+    CAST(title AS varchar(1000)),
+    pages,
+    bookid,
+    CAST(NULL AS INTEGER) AS prequelid
+  FROM
+    books
+  WHERE
+    bookid IN (
+      SELECT prequelid FROM prequels
+    ) AND NOT bookid IN (
+      SELECT bookid FROM prequels
+    )
+  UNION ALL
+  SELECT
+    CAST(CONCAT(series.title, ' -> ', books.title) AS varchar(1000)),
+    series.pages + books.pages,
+    prequels.bookid,
+    prequels.prequelid
+  FROM
+    books, prequels
+  INNER JOIN series ON  series.bookid = prequels.prequelid 
+  WHERE books.bookid = prequels.bookid
+)
+
+SELECT 
+  title AS series,
+  pages
+FROM
+  series
+  WHERE NOT bookid IN (SELECT prequelid FROM prequels) AND title LIKE '% -> %'
+GROUP BY title, pages, bookid, prequelid
+ORDER BY title;
+
